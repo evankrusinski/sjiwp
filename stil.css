@@ -46,4 +46,12 @@ a.css {
   padding: 2px 8px;
   border-radius: 4px;
   font-style: italic;
+}¸
+
+nav a{
+  font-weight: bold;
+}
+
+a[target="_blank"]{
+  text-decoration: underline;
 }
