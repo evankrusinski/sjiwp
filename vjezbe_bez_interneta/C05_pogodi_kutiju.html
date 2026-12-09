@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pogodi kutiju — CSS 5</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { font-family:'Segoe UI',Tahoma,sans-serif; font-size:19px; line-height:1.45; color:#2c3e50; max-width:1100px; margin:0 auto; padding:18px 18px 48px; }
+.header { text-align:center; border-bottom:3px solid #117864; padding-bottom:8px; margin-bottom:14px; }
+.header h1 { color:#117864; font-size:1.6rem; }
+.header p { color:#45a08c; font-size:0.95rem; }
+
+/* Boje slojeva kao u F12, malo jače da se razlikuju na projektoru */
+:root { --sadrzaj:#86b6d6; --padding:#b5cf7b; --border:#f4d35e; --margin:#f5a86b; --metal:#e5e8e8; }
+
+.razine { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.razine button { font:inherit; font-size:0.9rem; min-width:44px; padding:3px 10px; border:1.5px solid #a3d9cc; border-radius:5px; background:#fff; color:#0e6251; cursor:pointer; }
+.razine button.trenutna { background:#117864; border-color:#117864; color:#fff; }
+.razine button.rijeseno::after { content:" ✓"; }
+.razine button.bonus { border-style:dashed; border-color:#b7950b; color:#7d6608; }
+.razine button.bonus.trenutna { background:#b7950b; color:#fff; }
+
+.zadatak { font-size:1.25rem; font-weight:600; color:#0e6251; margin-bottom:12px; }
+
+.ploce { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+.naslov-ploce { font-weight:600; color:#5d6d7e; font-size:0.95rem; margin-bottom:4px; }
+
+/* Pretinac: siva površina fiksne širine. flow-root drži marginu paketa unutar pretinca. */
+.pretinac { width:400px; display:flow-root; position:relative; background:var(--metal); outline:2px solid #808b96; }
+/* Kutije u igri moraju imati zadani box-sizing preglednika, inače 8. i 9. razina nemaju smisla */
+.pretinac, .pretinac * { box-sizing:content-box; }
+.pretinac .paket { position:relative; z-index:1; background:var(--padding) !important; border-color:#c9a227 !important; }
+.pretinac .sadrzaj { background:var(--sadrzaj); line-height:44px; text-align:center; font-size:16px; white-space:nowrap; overflow:hidden; }
+.pretinac .margina { position:absolute; z-index:0; background:var(--margin); }
+.pretinac .duh, .pretinac .duh-sadrzaj { position:absolute; z-index:2; pointer-events:none; }
+.pretinac .duh { outline:2px dashed #1c2833; }
+.pretinac .duh-sadrzaj { outline:2px dotted #1c2833; }
+
+.dijagram { margin-top:14px; font-family:Consolas,monospace; font-size:15px; text-align:center; width:400px; }
+.d-sloj { position:relative; padding:4px 10px; border:1px dashed #566573; }
+.d-sloj > .d-ime { position:absolute; left:6px; top:2px; font-family:'Segoe UI',sans-serif; font-size:12px; color:#1c2833; }
+.d-sredina { display:flex; align-items:center; gap:6px; }
+.d-sredina > .d-sloj, .d-sredina > .d-sadrzaj { flex:1; }
+.d-strana { min-width:34px; }
+.d-margin { background:var(--margin); }
+.d-border { background:var(--border); border-style:solid; border-color:#1c2833; }
+.d-padding { background:var(--padding); }
+.d-sadrzaj { background:var(--sadrzaj); border:1px solid #566573; padding:8px 4px; font-weight:bold; }
+
+.unos { margin-top:14px; font-family:Consolas,monospace; font-size:21px; }
+.unos .okvir { color:#7f8c8d; }
+.unos textarea { display:block; width:100%; min-height:132px; margin:4px 0; padding:8px 12px; font:inherit; border:2px solid #a3d9cc; border-radius:6px; resize:vertical; }
+.unos textarea:focus { outline:none; border-color:#117864; box-shadow:0 0 0 3px #a3d9cc; }
+.poruka { min-height:1.6em; font-weight:600; margin:6px 0; }
+.poruka.dobro { color:#1e8449; }
+.poruka.lose { color:#a93226; }
+.pomoc { background:#fff3cd; border:1px solid #ffc107; padding:8px 12px; border-radius:5px; margin-top:8px; font-size:0.95rem; }
+.pomoc code, .poruka code { font-family:Consolas,monospace; background:#fff; padding:0 4px; border-radius:3px; }
+.akcije { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+button.gumb { font:inherit; font-size:0.95rem; font-weight:600; padding:6px 16px; border:none; border-radius:6px; background:#117864; color:#fff; cursor:pointer; }
+button.gumb.drugi { background:#fff; color:#0e6251; border:1.5px solid #a3d9cc; }
+button:focus-visible, textarea:focus-visible { outline:3px solid #f5b041; outline-offset:2px; }
+.legenda { margin-top:10px; font-size:0.85rem; color:#5d6d7e; }
+.legenda .znak { display:inline-block; width:16px; height:14px; vertical-align:-2px; border-radius:2px; margin:0 3px 0 10px; }
+.footer { margin-top:26px; font-size:0.8rem; color:#888; text-align:center; }
+
+@media (max-width:900px) { .ploce { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>📦 Pogodi kutiju</h1>
+<p>Skriptni jezici i web programiranje · CSS 5 · box model</p>
+</div>
+
+<nav class="razine" id="razine" aria-label="Razine"></nav>
+<p class="zadatak" id="zadatak"></p>
+
+<div class="ploce">
+<div>
+<p class="naslov-ploce">Cilj</p>
+<div class="pretinac" id="pCilj"><div class="paket"><div class="sadrzaj">proizvod</div></div></div>
+<div class="dijagram" id="dijagram" aria-label="Vrijednosti slojeva cilja"></div>
+</div>
+<div>
+<p class="naslov-ploce">Naš paket</p>
+<div class="pretinac" id="pNas"><div class="paket"><div class="sadrzaj">proizvod</div></div></div>
+<div class="unos">
+<label for="css" class="okvir">.paket {</label>
+<textarea id="css" spellcheck="false" autocomplete="off" placeholder="padding: 10px;"></textarea>
+<span class="okvir">}</span>
+</div>
+<p class="poruka" id="poruka" aria-live="polite"></p>
+<div class="akcije">
+<button type="button" class="gumb drugi" id="gumbPomoc">Pomoć</button>
+<button type="button" class="gumb drugi" id="gumbRjesenje">Rješenje</button>
+<button type="button" class="gumb" id="gumbDalje" hidden>Iduća razina</button>
+<button type="button" class="gumb drugi" id="gumbIspocetka">Ispočetka</button>
+</div>
+<div class="pomoc" id="pomoc" hidden></div>
+</div>
+</div>
+
+<p class="legenda">
+<span class="znak" style="background:var(--sadrzaj)"></span>sadržaj
+<span class="znak" style="background:var(--padding)"></span>padding
+<span class="znak" style="background:var(--border)"></span>border
+<span class="znak" style="background:var(--margin)"></span>margin
+<span class="znak" style="background:var(--metal);outline:1px solid #808b96"></span>slobodno mjesto u pretincu
+· iscrtkano: obrub cilja · točkasto: sadržaj cilja
+</p>
+
+<p class="footer">Rješenje se ne provjerava kao tekst, nego po izgledu: vrijedi svaki zapis koji složi isti paket. Ctrl + Enter vodi na iduću razinu.</p>
+
+<script>
+// brojke: što piše na crtežu cilja, zapisano kao u CSS-u (1 do 4 vrijednosti, kazaljka na satu)
+var RAZINE = [
+  { zadatak: 'Proizvodu treba folija od 20 px sa svih strana.',
+    cilj: 'padding: 20px', brojke: { m: '0', b: '0', p: '20', w: 'auto' },
+    pomoc: 'Folija je unutarnji razmak: <code>padding</code>. Jedna vrijednost vrijedi za sve četiri strane. Ne zaboravi <code>px</code>.' },
+  { zadatak: 'Folija: gore i dolje 10 px, lijevo i desno 40 px. Jednom deklaracijom.',
+    cilj: 'padding: 10px 40px', brojke: { m: '0', b: '0', p: '10 40', w: 'auto' },
+    pomoc: 'Dvije vrijednosti: prva je gore i dolje, druga lijevo i desno.' },
+  { zadatak: 'Folija 15 px, a oko nje karton debljine 6 px.',
+    cilj: 'padding: 15px; border: 6px solid', brojke: { m: '0', b: '6', p: '15', w: 'auto' },
+    pomoc: 'Obrubu nije dovoljna debljina, treba mu i stil: <code>border: 6px solid;</code>' },
+  { zadatak: 'Paket je 30 px odmaknut od stijenki pretinca.',
+    cilj: 'margin: 30px; padding: 10px; border: 3px solid', brojke: { m: '30', b: '3', p: '10', w: 'auto' },
+    pomoc: 'Razmak izvan kartona je <code>margin</code>. Narančasti dio je proziran prostor oko kutije.' },
+  { zadatak: 'Folija je sa svake strane drukčija. Pročitaj brojke na crtežu.',
+    cilj: 'padding: 5px 10px 30px 50px; border: 2px solid', brojke: { m: '0', b: '2', p: '5 10 30 50', w: 'auto' },
+    pomoc: 'Četiri vrijednosti idu kao kazaljka na satu, od vrha: gore, desno, dolje, lijevo.' },
+  { zadatak: 'Margin: gore 0, lijevo i desno 40, dolje 20. Jednom deklaracijom s tri vrijednosti.',
+    cilj: 'margin: 0 40px 20px; padding: 10px; border: 2px solid', brojke: { m: '0 40 20', b: '2', p: '10', w: 'auto' },
+    pomoc: 'Tri vrijednosti: gore, lijevo i desno, dolje.' },
+  { zadatak: 'Karton i folija samo s lijeve strane.',
+    cilj: 'border-left: 12px solid; padding-left: 15px', brojke: { m: '0', b: '0 0 0 12', p: '0 0 0 15', w: 'auto' },
+    pomoc: 'Svako svojstvo ima inačicu za jednu stranu: <code>padding-left</code>, <code>border-left</code>, <code>margin-top</code>…' },
+  { zadatak: 'Proizvod je širok točno 200 px.',
+    cilj: 'width: 200px; padding: 20px; border: 5px solid', brojke: { m: '0', b: '5', p: '20', w: '200' },
+    pomoc: '<code>width</code> određuje širinu sadržaja, plavog dijela. Folija i karton dodaju se izvana.' },
+  { zadatak: 'Cijeli paket, s kartonom, širok je točno 300 px.',
+    cilj: 'box-sizing: border-box; width: 300px; padding: 25px; border: 5px solid', brojke: { m: '0', b: '5', p: '25', w: '?' },
+    pomoc: 'Ili izračunaj širinu sadržaja: 300 − 2·25 − 2·5. Ili reci pregledniku da <code>width</code> znači širinu cijele kutije: <code>box-sizing: border-box;</code>' },
+  { zadatak: 'Paket je u sredini pretinca, 20 px od vrha i dna. Proizvod je širok najviše 240 px.',
+    cilj: 'max-width: 240px; margin: 20px auto; padding: 10px; border: 4px solid', brojke: { m: '20 auto', b: '4', p: '10', w: '240' },
+    pomoc: 'Kad je širina ograničena, <code>auto</code> lijevo i desno raspodijeli slobodno mjesto jednako na obje strane.' },
+  { zadatak: '★ Paket za tenisice: sve odjednom.', bonus: true,
+    cilj: 'width: 260px; margin: 15px auto; padding: 10px 20px; border: 3px solid; border-bottom-width: 12px', brojke: { m: '15 auto', b: '3 3 12', p: '10 20', w: '260' },
+    pomoc: 'Kreni od cjeline, <code>border: 3px solid;</code>, a onda promijeni samo jednu stranu: <code>border-bottom-width</code>. Redoslijed je važan: kasnija deklaracija prepisuje raniju.' },
+  { zadatak: '★ Karton samo gore i dolje.', bonus: true,
+    cilj: 'margin: 0 60px; padding: 20px 0; border-top: 8px solid; border-bottom: 8px solid', brojke: { m: '0 60', b: '8 0', p: '20 0', w: 'auto' },
+    pomoc: '<code>border-top</code> i <code>border-bottom</code>. Ili kraće: <code>border-width: 8px 0;</code> i <code>border-style: solid;</code>' }
+];
+
+var KLJUC = 'sjiwp3_c05_pogodi_kutiju';
+var stanje = JSON.parse(localStorage.getItem(KLJUC) || '{}');
+var trenutna = 0;
+var STRANE = ['Top', 'Right', 'Bottom', 'Left'];
+
+function spremi() { localStorage.setItem(KLJUC, JSON.stringify(stanje)); }
+
+function ime(i) {
+  if (!RAZINE[i].bonus) return 'Razina ' + (i + 1);
+  var prviBonus = RAZINE.findIndex(function (r) { return r.bonus; });
+  return '★' + (i - prviBonus + 1);
+}
+
+// "10 40" → ["10", "40", "10", "40"], isto pravilo kao u CSS-u
+function rasiri(zapis) {
+  var v = zapis.split(' ');
+  if (v.length === 1) return [v[0], v[0], v[0], v[0]];
+  if (v.length === 2) return [v[0], v[1], v[0], v[1]];
+  if (v.length === 3) return [v[0], v[1], v[2], v[1]];
+  return v;
+}
+
+function deklaracije(tekst) {
+  var otvorena = tekst.indexOf('{');
+  if (otvorena >= 0) {
+    var zatvorena = tekst.lastIndexOf('}');
+    tekst = tekst.slice(otvorena + 1, zatvorena > otvorena ? zatvorena : undefined);
+  }
+  return tekst.split(';').map(function (d) { return d.trim(); }).filter(Boolean);
+}
+
+// Kao precrtani redak u F12: deklaracija koju preglednik ne razumije ne primjenjuje se
+var proba = document.createElement('div');
+function neispravne(popis) {
+  return popis.filter(function (d) {
+    var dvotocka = d.indexOf(':');
+    if (dvotocka < 1) return true;
+    var svojstvo = d.slice(0, dvotocka).trim(), vrijednost = d.slice(dvotocka + 1).trim();
+    proba.style.cssText = '';
+    proba.style.setProperty(svojstvo, vrijednost);
+    return proba.style.getPropertyValue(svojstvo) === '';
+  });
+}
+
+function razlog(d) {
+  if (d.indexOf(':') < 1) return 'nedostaje dvotočka';
+  if (d.indexOf(',') >= 0) return 'vrijednosti se odvajaju razmakom, ne zarezom';
+  if (/(^|[\s:])[1-9]\d*(\s|$)/.test(d)) return 'broju nedostaje jedinica px';
+  return 'nepoznato svojstvo ili vrijednost';
+}
+
+function postavi(pretinac, tekst) {
+  pretinac.querySelector('.paket').style.cssText = tekst;
+}
+
+function izmjeri(pretinac) {
+  var paket = pretinac.querySelector('.paket');
+  var k = pretinac.getBoundingClientRect();
+  var r = paket.getBoundingClientRect();
+  var c = pretinac.querySelector('.sadrzaj').getBoundingClientRect();
+  var s = getComputedStyle(paket);
+  // Desna margina se ne vidi u položaju kad je širina zadana, pa se čita iz zapisa (auto = ostatak)
+  var zapisDesno = paket.style.marginRight;
+  var ostatak = k.width - (r.right - k.left);
+  return {
+    l: r.left - k.left, t: r.top - k.top, w: r.width, h: r.height, mDolje: parseFloat(s.marginBottom),
+    c: { l: c.left - k.left, t: c.top - k.top, w: c.width, h: c.height },
+    b: STRANE.map(function (st) { return parseFloat(s['border' + st + 'Width']); }),
+    p: STRANE.map(function (st) { return parseFloat(s['padding' + st]); }),
+    mDesno: zapisDesno === 'auto' ? ostatak : (parseFloat(zapisDesno) || 0)
+  };
+}
+
+function crtajMarginu(pretinac, m) {
+  var div = pretinac.querySelector('.margina');
+  if (!div) { div = document.createElement('div'); div.className = 'margina'; pretinac.appendChild(div); }
+  // Paket je jedini u pretincu, pa margina počinje u gornjem lijevom kutu i seže do dna pretinca
+  div.style.left = '0px';
+  div.style.top = '0px';
+  div.style.width = (m.l + m.w + Math.max(0, m.mDesno)) + 'px';
+  div.style.height = (m.t + m.h + m.mDolje) + 'px';
+}
+
+function crtajDuha(pretinac, cilj) {
+  var duh = pretinac.querySelector('.duh'), duhS = pretinac.querySelector('.duh-sadrzaj');
+  if (!duh) {
+    duh = document.createElement('div'); duh.className = 'duh'; pretinac.appendChild(duh);
+    duhS = document.createElement('div'); duhS.className = 'duh-sadrzaj'; pretinac.appendChild(duhS);
+  }
+  [[duh, cilj], [duhS, cilj.c]].forEach(function (par) {
+    par[0].style.left = par[1].l + 'px';
+    par[0].style.top = par[1].t + 'px';
+    par[0].style.width = par[1].w + 'px';
+    par[0].style.height = par[1].h + 'px';
+  });
+}
+
+function sloj(ime, vrijednosti, unutra) {
+  var v = rasiri(vrijednosti).map(function (x) { return x === '0' ? '–' : x; });
+  return '<div class="d-sloj d-' + ime + '"><span class="d-ime">' + ime + '</span>' +
+    '<div>' + v[0] + '</div>' +
+    '<div class="d-sredina"><span class="d-strana">' + v[3] + '</span>' + unutra + '<span class="d-strana">' + v[1] + '</span></div>' +
+    '<div>' + v[2] + '</div></div>';
+}
+
+function crtajDijagram(b) {
+  document.getElementById('dijagram').innerHTML =
+    sloj('margin', b.m, sloj('border', b.b, sloj('padding', b.p, '<div class="d-sadrzaj">' + b.w + '</div>')));
+}
+
+function jednako(a, b) { return Math.abs(a - b) < 0.5; }
+
+function prikaziRazinu(n) {
+  trenutna = n;
+  var r = RAZINE[n];
+  document.getElementById('zadatak').textContent = ime(n) + ': ' + r.zadatak.replace(/^★ /, '');
+  var pCilj = document.getElementById('pCilj');
+  postavi(pCilj, r.cilj);
+  crtajMarginu(pCilj, izmjeri(pCilj));
+  crtajDijagram(r.brojke);
+  document.getElementById('css').value = stanje[n] || '';
+  document.getElementById('pomoc').hidden = true;
+  document.getElementById('pomoc').innerHTML = r.pomoc;
+  provjeri();
+  osvjeziRazine();
+  document.getElementById('css').focus();
+}
+
+function provjeri() {
+  var tekst = document.getElementById('css').value;
+  var popis = deklaracije(tekst);
+  var pNas = document.getElementById('pNas');
+  // Naš pretinac je barem visok kao ciljni, inače okvir cilja strši preko polja za kod
+  pNas.style.minHeight = document.getElementById('pCilj').offsetHeight + 'px';
+  postavi(pNas, popis.join('; '));
+  var nas = izmjeri(pNas);
+  var cilj = izmjeri(document.getElementById('pCilj'));
+  crtajMarginu(pNas, nas);
+  crtajDuha(pNas, cilj);
+
+  var poruka = document.getElementById('poruka');
+  var dalje = document.getElementById('gumbDalje');
+  dalje.hidden = true;
+  poruka.className = 'poruka';
+  poruka.textContent = '';
+  if (popis.length === 0) return;
+
+  var lose = neispravne(popis);
+  if (lose.length) {
+    poruka.className = 'poruka lose';
+    poruka.innerHTML = 'Preglednik preskače <code>' + lose[0].replace(/</g, '&lt;') + '</code>: ' + razlog(lose[0]) + '.';
+    return;
+  }
+
+  var razlike = [];
+  if (!nas.p.every(function (x, i) { return jednako(x, cilj.p[i]); })) razlike.push('padding');
+  if (!nas.b.every(function (x, i) { return jednako(x, cilj.b[i]); })) razlike.push('border');
+  if (!jednako(nas.l, cilj.l) || !jednako(nas.t, cilj.t) || !jednako(nas.mDolje, cilj.mDolje) || !jednako(nas.mDesno, cilj.mDesno)) razlike.push('margin');
+  if (!jednako(nas.c.w, cilj.c.w)) razlike.push('širina sadržaja');
+
+  if (razlike.length === 0) {
+    poruka.className = 'poruka dobro';
+    poruka.textContent = 'Točno! ' + ime(trenutna) + ' je riješena.';
+    stanje[trenutna] = tekst;
+    spremi();
+    osvjeziRazine();
+    dalje.hidden = trenutna === RAZINE.length - 1;
+    return;
+  }
+  poruka.className = 'poruka lose';
+  var bezStila = popis.some(function (d) { return /^border/.test(d) && /[1-9]/.test(d); }) && nas.b.every(function (x) { return x === 0; });
+  if (bezStila) poruka.innerHTML = 'Obrub ima debljinu, ali nema stil. Dodaj <code>solid</code>.';
+  else poruka.textContent = 'Još se razlikuje: ' + razlike.join(', ') + '.';
+}
+
+function osvjeziRazine() {
+  var nav = document.getElementById('razine');
+  nav.innerHTML = '';
+  RAZINE.forEach(function (r, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = r.bonus ? ime(i) : String(i + 1);
+    b.className = (i === trenutna ? 'trenutna ' : '') + (stanje[i] ? 'rijeseno ' : '') + (r.bonus ? 'bonus' : '');
+    b.setAttribute('aria-label', (r.bonus ? 'Bonus razina ' + ime(i) : ime(i)) + (stanje[i] ? ', riješena' : ''));
+    b.addEventListener('click', function () { prikaziRazinu(i); });
+    nav.appendChild(b);
+  });
+}
+
+document.getElementById('css').addEventListener('input', provjeri);
+document.getElementById('css').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.ctrlKey && !document.getElementById('gumbDalje').hidden) prikaziRazinu(trenutna + 1);
+});
+document.getElementById('gumbPomoc').addEventListener('click', function () { document.getElementById('pomoc').hidden = false; });
+document.getElementById('gumbRjesenje').addEventListener('click', function () {
+  document.getElementById('css').value = RAZINE[trenutna].cilj.split('; ').join(';\n') + ';';
+  provjeri();
+});
+document.getElementById('gumbDalje').addEventListener('click', function () { prikaziRazinu(trenutna + 1); });
+// Isti preglednik na projektoru koristi i druga grupa, pa se kviz mora moći očistiti
+document.getElementById('gumbIspocetka').addEventListener('click', function () {
+  if (!confirm('Obrisati sva rješenja i krenuti od 1. razine?')) return;
+  stanje = {};
+  spremi();
+  prikaziRazinu(0);
+});
+
+var prvaNerijesena = RAZINE.findIndex(function (r, i) { return !stanje[i]; });
+prikaziRazinu(prvaNerijesena === -1 ? 0 : prvaNerijesena);
+</script>
+</body>
+</html>

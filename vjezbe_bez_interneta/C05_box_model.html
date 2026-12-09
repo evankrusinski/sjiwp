@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS 5: Svaki element je kutija</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { font-family:'Segoe UI',Tahoma,sans-serif; font-size:11pt; line-height:1.5; color:#333; max-width:210mm; margin:0 auto; padding:14mm; }
+.header { text-align:center; border-bottom:3px solid #117864; padding-bottom:12px; margin-bottom:16px; }
+.header h1 { color:#117864; font-size:16pt; }
+.header h2 { color:#45a08c; font-size:12pt; font-weight:normal; margin-top:3px; }
+.info-box { display:flex; justify-content:space-between; background:#f8f9fa; padding:9px 14px; border-radius:5px; margin-bottom:14px; border:1px solid #dee2e6; font-size:10pt; flex-wrap:wrap; gap:6px 14px; }
+.info-box input { border:none; border-bottom:1.5px solid #333; background:transparent; font-family:inherit; font-size:10pt; padding:2px 4px; }
+.cilj { background:#e8f6f3; border-left:4px solid #117864; padding:10px 14px; margin-bottom:14px; font-size:10.3pt; }
+.zadatak { background:#fff; border:1px solid #ddd; border-radius:6px; padding:12px 15px; margin-bottom:12px; page-break-inside:avoid; }
+.zadatak.zvjezdica { border-style:dashed; border-color:#b7950b; }
+.zadatak-broj { background:#117864; color:#fff; padding:3px 10px; border-radius:3px; font-weight:bold; font-size:10pt; display:inline-block; margin-bottom:6px; }
+.zvjezdica .zadatak-broj { background:#b7950b; }
+.opis { font-size:10pt; color:#555; margin-bottom:6px; }
+code { font-family:Consolas,monospace; background:#f0f3f4; padding:1px 5px; border-radius:3px; font-size:9.6pt; }
+.kod { font-family:Consolas,monospace; font-size:9.6pt; background:#1c2833; color:#eaf2f8; padding:8px 12px; border-radius:5px; margin:6px 0; white-space:pre; overflow-x:auto; line-height:1.4; }
+.korak { display:flex; align-items:flex-start; gap:9px; margin:6px 0; font-size:10.2pt; }
+.korak input[type="checkbox"] { width:16px; height:16px; margin-top:3px; flex-shrink:0; accent-color:#117864; cursor:pointer; }
+.odgovor { margin-top:8px; }
+.odgovor label { display:block; font-weight:600; font-size:9.8pt; color:#0e6251; margin-bottom:3px; }
+.odgovor textarea { width:100%; min-height:48px; border:1.5px solid #a3d9cc; border-radius:5px; padding:6px 10px; font-family:inherit; font-size:10pt; resize:vertical; background:#fbfefd; overflow:hidden; }
+.odgovor input[type="text"] { width:100%; border:1.5px solid #a3d9cc; border-radius:5px; padding:5px 10px; font-family:inherit; font-size:10pt; background:#fbfefd; }
+input:focus, textarea:focus { outline:none; border-color:#117864; box-shadow:0 0 0 2px #a3d9cc; background:#fff; }
+.hint { background:#fff3cd; border:1px solid #ffc107; padding:7px 11px; border-radius:4px; font-size:9.8pt; margin-top:7px; }
+.hint::before { content:"💡 "; }
+.pazi { background:#fdedec; border:1px solid #e74c3c; padding:7px 11px; border-radius:4px; font-size:9.8pt; margin-top:7px; }
+.pazi::before { content:"⚠️ "; }
+.snimka-zona { border:2px dashed #a3d9cc; border-radius:6px; min-height:110px; margin:8px 0 4px; display:flex; align-items:center; justify-content:center; text-align:center; color:#7f8c8d; font-size:9.8pt; padding:8px; cursor:text; }
+.snimka-zona:focus { border-color:#117864; background:#f4fbf9; outline:none; }
+.snimka-zona img { max-width:100%; display:block; }
+.snimka-alati { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:9.4pt; }
+.gumb-mali { border:1px solid #a3d9cc; background:#fbfefd; color:#0e6251; border-radius:5px; padding:3px 10px; font-family:inherit; font-size:9.4pt; cursor:pointer; }
+.gumb-mali:focus-within, .gumb-mali:focus-visible { outline:3px solid #f5b041; outline-offset:1px; }
+.snimka-poruka { color:#922b21; }
+.predaja-box { background:#fdf2e9; border:2px solid #e67e22; border-radius:6px; padding:12px 15px; margin-top:18px; page-break-inside:avoid; }
+.predaja-box h3 { color:#a04000; margin-bottom:5px; }
+.predaja-box ol { padding-left:20px; font-size:10.2pt; }
+.pdf-btn-container { text-align:center; margin:18px 0 8px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+.pdf-btn { background:#117864; color:#fff; border:none; padding:11px 28px; font-size:11.5pt; font-family:inherit; border-radius:6px; cursor:pointer; font-weight:bold; }
+.ocisti-btn { background:#fff; color:#922b21; border:1.5px solid #922b21; padding:10px 20px; font-size:10.5pt; font-family:inherit; border-radius:6px; cursor:pointer; }
+.pdf-btn:focus-visible, .ocisti-btn:focus-visible { outline:3px solid #f5b041; outline-offset:2px; }
+.pdf-note { text-align:center; font-size:9pt; color:#888; }
+.footer { margin-top:20px; padding-top:8px; border-top:1px solid #ddd; font-size:9pt; color:#777; text-align:center; }
+@media (max-width:560px) { body { padding:16px; } }
+@media print {
+  @page { size:A4; margin:11mm; }
+  body { padding:0; font-size:10pt; max-width:none; }
+  .ne-ispisuj { display:none !important; }
+  .zadatak { padding:7px 12px; margin-bottom:7px; }
+  .kod { white-space:pre-wrap; }
+  input, textarea { border:1px solid #999 !important; background:#fff !important; box-shadow:none !important; }
+  .zadatak-broj, .cilj, .hint, .pazi, .kod { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+.kod .biljeska { color:#7fb3a6; }
+.odgovor textarea.kodni { font-family:Consolas,monospace; font-size:9.6pt; min-height:110px; }
+table.svojstva { width:100%; border-collapse:collapse; margin-top:8px; font-size:10pt; }
+.svojstva th, .svojstva td { border:1px solid #ddd; padding:4px 8px; text-align:left; }
+.svojstva th { background:#e8f6f3; color:#0e6251; }
+.svojstva input { width:100%; border:1.5px solid #a3d9cc; border-radius:4px; padding:3px 7px; font-family:Consolas,monospace; font-size:9.6pt; background:#fbfefd; }
+table.boje td, table.paleta td { width:33%; }
+table.paleta td { width:50%; }
+figure { margin-top:10px; }
+figure img { display:block; max-width:100%; height:auto; border:1px solid #ccc; }
+figcaption { font-size:9pt; color:#777; margin-top:3px; }
+@media print { figure img { max-height:120mm; width:auto; } }
+</style>
+</head>
+<body>
+<div class="header">
+<h1>CSS · VJEŽBA 5: Svaki element je kutija</h1>
+<h2>Skriptni jezici i web programiranje · box model: margin, padding, border, width, box-sizing</h2>
+</div>
+
+<div class="info-box">
+<label>Ime i prezime: <input type="text" data-save="ime" style="width:190px"></label>
+<label>Razred: <input type="text" data-save="razred" style="width:60px"></label>
+<label>Datum: <input type="text" data-save="datum" style="width:100px"></label>
+</div>
+
+<div class="cilj">
+<p>Jelovnik školske menze već ima boje, ali sve je nalijepljeno jedno na drugo i razvučeno preko cijelog zaslona. Danas ne mijenjaš ni jednu boju, nego samo <b>razmake i veličine</b>. Na kraju stranica treba izgledati ovako:</p>
+<figure>
+<img src="slike_listica/cilj_C05.png" alt="Izgled gotove stranice s jelovnikom u obliku kartica" width="900" height="1420">
+<figcaption>Cilj: jelovnik.html u pregledniku.</figcaption>
+</figure>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">0. Prije početka</span>
+<div class="korak"><input type="checkbox" id="z0a" data-save="z0a"><label for="z0a">Otvori sjedište u VS Codeu i upiši <code>git pull</code> (ili <code>git clone</code> i <code>git config</code> ako mape nema).</label></div>
+<div class="korak"><input type="checkbox" id="z0b" data-save="z0b"><label for="z0b">Preuzmi <a href="paket_C05.zip">paket_C05.zip</a> i raspakiraj ga u mapu sjedišta. U mapi <code>css5</code> su <code>jelovnik.html</code> i <code>jelovnik.css</code> s već napisanim bojama.</label></div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">1. Kutija u F12</span>
+<p class="opis">Preglednik svaki element crta kao pravokutnu kutiju sa četiri sloja, od unutra prema van:</p>
+<table class="svojstva">
+<tr><th>Sloj</th><th>Što je</th><th>Boja u F12</th></tr>
+<tr><td>sadržaj</td><td>tekst ili slika</td><td>plava</td></tr>
+<tr><td><code>padding</code></td><td>unutarnji razmak, između sadržaja i obruba; ima boju pozadine elementa</td><td>zelena</td></tr>
+<tr><td><code>border</code></td><td>obrub</td><td>žuta</td></tr>
+<tr><td><code>margin</code></td><td>vanjski razmak, između obruba i susjednih elemenata; uvijek je proziran</td><td>narančasta</td></tr>
+</table>
+<div class="korak"><input type="checkbox" id="z1a" data-save="z1a"><label for="z1a">Otvori <code>jelovnik.html</code> u pregledniku, F12 → Elements, klikni na <code>&lt;body&gt;</code>. Desno otvori karticu <b>Computed</b> (Izračunato) i pogledaj crtež kutije na vrhu. Prijeđi mišem preko slojeva crteža i gledaj što se istakne na stranici.</label></div>
+<div class="odgovor"><label for="z1q1">Koliki <code>margin</code> preglednik sam daje elementu <code>body</code>? Zašto zeleno zaglavlje ne dodiruje rub prozora?</label><textarea id="z1q1" data-save="z1q1"></textarea></div>
+<div class="odgovor"><label for="z1q2">Klikni na <code>&lt;h1&gt;</code>. Koliki su mu gornji i donji <code>margin</code>?</label><input type="text" id="z1q2" data-save="z1q2"></div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">2. Zaglavlje od ruba do ruba</span>
+<div class="korak"><input type="checkbox" id="z2a" data-save="z2a"><label for="z2a">U pravilo za <code>body</code> dodaj <code>margin: 0;</code>. Zaglavlje sad dodiruje rubove prozora.</label></div>
+<div class="korak"><input type="checkbox" id="z2b" data-save="z2b"><label for="z2b">Tekst u zaglavlju treba „zraka”. U pravilo za <code>header</code> dodaj <code>padding: 30px 20px;</code>.</label></div>
+<div class="korak"><input type="checkbox" id="z2c" data-save="z2c"><label for="z2c">Naslov i podnaslov u zaglavlju razmaknuti su prevelikim marginama preglednika. Dodaj <code>header h1 { margin: 0; }</code> i <code>header p { margin: 5px 0 0; }</code>.</label></div>
+<p class="opis" style="margin-top:8px">Jedna vrijednost vrijedi za sve četiri strane. S više vrijednosti redoslijed je kao kazaljka na satu, počevši od vrha:</p>
+<div class="kod">padding: 10px;                 <span class="biljeska">← sve četiri strane</span>
+padding: 30px 20px;            <span class="biljeska">← gore i dolje 30, lijevo i desno 20</span>
+padding: 5px 10px 15px 20px;   <span class="biljeska">← gore, desno, dolje, lijevo</span>
+padding-left: 12px;            <span class="biljeska">← samo jedna strana</span></div>
+<div class="odgovor"><label for="z2q">Što znači <code>margin: 5px 0 0;</code> (tri vrijednosti)? Isprobaj u F12 ako nisi siguran/na.</label><input type="text" id="z2q" data-save="z2q"></div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">3. Sadržaj u sredini</span>
+<p class="opis">Na širokom zaslonu redak teksta preko cijele širine teško se čita. Glavni sadržaj ograniči na najviše 700 px i postavi ga u sredinu:</p>
+<div class="kod">main {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 0 20px;
+}</div>
+<div class="korak"><input type="checkbox" id="z3a" data-save="z3a"><label for="z3a">Napiši to pravilo i smanjuj prozor preglednika. Promatraj što se događa sa sadržajem.</label></div>
+<div class="odgovor"><label for="z3q">Što radi vrijednost <code>auto</code> za lijevu i desnu marginu? Zašto smo napisali <code>max-width</code>, a ne <code>width</code>? (Smanji prozor ispod 700 px.)</label><textarea id="z3q" data-save="z3q"></textarea></div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">4. Kartice</span>
+<div class="korak"><input type="checkbox" id="z4a" data-save="z4a"><label for="z4a">U pravilo za <code>article</code> dodaj: zaobljene kutove <code>10px</code>, unutarnji razmak <code>15px 25px</code>, vanjski razmak samo ispod, <code>20px</code>, i deblji obrub s lijeve strane <code>border-left: 6px solid #a7c957</code>.</label></div>
+<div class="korak"><input type="checkbox" id="z4b" data-save="z4b"><label for="z4b">Pokus: u F12 karticama postavi <code>padding</code> na 0, pa vrati. Zatim postavi <code>margin-bottom</code> na 0, pa vrati.</label></div>
+<div class="odgovor"><label for="z4q">Opiši razliku između <code>padding</code> i <code>margin</code> na temelju pokusa. Kad koristiš koji?</label><textarea id="z4q" data-save="z4q"></textarea></div>
+<div class="korak"><input type="checkbox" id="z4c" data-save="z4c"><label for="z4c">Unutar kartice: <code>article h2</code> dobiva <code>margin: 0 0 10px;</code>, a <code>article ul</code> <code>margin: 0;</code> i <code>padding-left: 20px;</code>.</label></div>
+<div class="korak"><input type="checkbox" id="z4d" data-save="z4d"><label for="z4d">Cijena: u pravilo <code>.cijena</code> dodaj <code>padding: 3px 12px;</code> i <code>border-radius: 20px;</code>. Dobila je oblik oznake.</label></div>
+<div class="korak"><input type="checkbox" id="z4e" data-save="z4e"><label for="z4e">Podnožje: <code>padding: 10px 20px 30px;</code>.</label></div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">5. Koliko je kutija zapravo široka</span>
+<div class="korak"><input type="checkbox" id="z5a" data-save="z5a"><label for="z5a">Privremeno dodaj u pravilo za <code>article</code> <code>width: 300px;</code>. U F12 klikni na karticu i pročitaj njezinu širinu na crtežu kutije ili u oblačiću koji se pojavi iznad kartice.</label></div>
+<div class="odgovor"><label for="z5q1">Kolika je stvarna širina kartice? Kako je nastao taj broj?</label><input type="text" id="z5q1" data-save="z5q1"></div>
+<div class="korak"><input type="checkbox" id="z5b" data-save="z5b"><label for="z5b">Na sam vrh <code>jelovnik.css</code> dodaj pravilo koje vrijedi za sve elemente, pa ponovno izmjeri:</label></div>
+<div class="kod">* {
+    box-sizing: border-box;
+}</div>
+<div class="odgovor"><label for="z5q2">Kolika je širina sada? Što mijenja <code>box-sizing: border-box</code>?</label><textarea id="z5q2" data-save="z5q2"></textarea></div>
+<div class="korak"><input type="checkbox" id="z5c" data-save="z5c"><label for="z5c">Obriši <code>width: 300px;</code>, a pravilo sa zvjezdicom ostavi.</label></div>
+<div class="hint">Pravilo <code>* { box-sizing: border-box; }</code> stavlja se na vrh gotovo svake CSS datoteke: tada je širina koju napišeš stvarno širina kutije, s obrubom i unutarnjim razmakom.</div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">6. Usporedi s ciljem</span>
+<div class="korak"><input type="checkbox" id="z6a" data-save="z6a"><label for="z6a">Usporedi stranicu sa slikom na vrhu i popravi razlike. Snimi je i zalijepi snimku ispod.</label></div>
+<div class="snimka" data-kljuc="snimka_jelovnik">
+<div class="snimka-zona" tabindex="0" aria-label="Okvir za snimku jelovnika. Klikni i pritisni Ctrl + V.">
+<span class="snimka-uputa">Klikni ovdje i pritisni <b>Ctrl + V</b>.</span>
+<img alt="Snimka jelovnika s karticama" hidden>
+</div>
+<div class="snimka-alati ne-ispisuj">
+<label class="gumb-mali">Odaberi sliku… <input type="file" accept="image/*" hidden></label>
+<button type="button" class="gumb-mali ukloni">Ukloni sliku</button>
+<span class="snimka-poruka"></span>
+</div>
+</div>
+<div class="odgovor"><label for="z6q">Zalijepi ovdje cijeli sadržaj datoteke <code>jelovnik.css</code>.</label><textarea id="z6q" data-save="z6q" class="kodni"></textarea></div>
+</div>
+
+<div class="zadatak">
+<span class="zadatak-broj">7. Na tvom sjedištu</span>
+<div class="korak"><input type="checkbox" id="z7a" data-save="z7a"><label for="z7a">U <code>index.html</code> dodaj poveznicu na <code>css5/jelovnik.html</code>.</label></div>
+<div class="korak"><input type="checkbox" id="z7b" data-save="z7b"><label for="z7b">U zajednički <code>stil.css</code>: na vrh dodaj <code>* { box-sizing: border-box; }</code>, a pravilu za <code>body</code> dodaj <code>max-width: 900px;</code>, <code>margin: 0 auto;</code> i <code>padding: 0 20px;</code>. Otvori nekoliko svojih vježbi.</label></div>
+<div class="odgovor"><label for="z7q">Kako sada izgledaju tvoje vježbe na širokom zaslonu? Je li se negdje nešto pokvarilo?</label><textarea id="z7q" data-save="z7q"></textarea></div>
+</div>
+
+<div class="zadatak zvjezdica">
+<span class="zadatak-broj">★ Za one koji su gotovi ranije</span>
+<div class="korak"><input type="checkbox" id="zz1" data-save="zz1"><label for="zz1">Karticama dodaj i <code>margin-top: 20px;</code>. Kartice imaju 20 px ispod i 20 px iznad. Izmjeri u F12 razmak između dvije kartice.</label></div>
+<div class="odgovor"><label for="zzq">Koliki je razmak između kartica: 20 ili 40 px? Što zaključuješ o vertikalnim marginama dvaju susjednih elemenata?</label><textarea id="zzq" data-save="zzq"></textarea></div>
+<div class="korak"><input type="checkbox" id="zz2" data-save="zz2"><label for="zz2">Karticama dodaj sjenu: <code>box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);</code> Isprobaj druge brojeve.</label></div>
+</div>
+
+<div class="predaja-box">
+<h3>📤 KRAJ SATA I PREDAJA</h3>
+<ol>
+<li><code>git add .</code>, <code>git commit -m "…"</code> (poruku napiši sam/a), <code>git push</code>. Za minutu provjeri <code>css5/jelovnik.html</code> na GitHub Pages.</li>
+<li>Klikni <b>Spremi kao PDF</b>, nazovi datoteku <b>SJIWP_CSS5_Prezime_Ime.pdf</b> i predaj je na <b>Loomen</b>.</li>
+<li>Odjavi se: Upravitelj vjerodajnica → ukloni <code>git:https://github.com</code>, i odjava s GitHuba u pregledniku.</li>
+</ol>
+</div>
+
+<div class="pdf-btn-container ne-ispisuj">
+<button class="pdf-btn" type="button" onclick="window.print()">Spremi kao PDF</button>
+<button class="ocisti-btn" type="button" id="ocisti">Očisti listić</button>
+</div>
+<p class="pdf-note ne-ispisuj">Odgovori i snimke čuvaju se u pregledniku, ali samo na ovom računalu.</p>
+
+<div class="footer">Skriptni jezici i web programiranje · 3. razred · CSS, vježba 5 — svaki element je kutija</div>
+
+<script>
+const PREFIKS = 'sjiwp3_css5_';
+
+function spremi(kljuc, vrijednost) {
+  try { localStorage.setItem(PREFIKS + kljuc, vrijednost); return true; } catch (e) { return false; }
+}
+
+function ucitaj(kljuc) {
+  try { return localStorage.getItem(PREFIKS + kljuc); } catch (e) { return null; }
+}
+
+// Textarea se pri ispisu ne rasteže, pa bi duži odgovor u PDF-u bio odrezan.
+function prilagodiVisinu(textarea) {
+  textarea.style.height = 'auto';
+  textarea.style.height = textarea.scrollHeight + 'px';
+}
+
+document.querySelectorAll('[data-save]').forEach(function (el) {
+  const kljuc = el.dataset.save;
+  const spremljeno = ucitaj(kljuc);
+  if (el.type === 'checkbox') {
+    if (spremljeno !== null) el.checked = spremljeno === '1';
+    el.addEventListener('change', function () { spremi(kljuc, el.checked ? '1' : '0'); });
+    return;
+  }
+  if (spremljeno !== null) el.value = spremljeno;
+  el.addEventListener('input', function () {
+    spremi(kljuc, el.value);
+    if (el.tagName === 'TEXTAREA') prilagodiVisinu(el);
+  });
+  if (el.tagName === 'TEXTAREA') prilagodiVisinu(el);
+});
+
+window.addEventListener('beforeprint', function () {
+  document.querySelectorAll('textarea').forEach(prilagodiVisinu);
+});
+
+function prikaziSliku(okvir, dataUrl) {
+  const slika = okvir.querySelector('img');
+  slika.src = dataUrl;
+  slika.hidden = false;
+  okvir.querySelector('.snimka-uputa').hidden = true;
+}
+
+function obradiSliku(okvir, datoteka) {
+  const img = new Image();
+  img.onload = function () {
+    // Smanjena JPEG kopija stane u localStorage (oko 5 MB po stranici), a izvorna snimka često ne.
+    const omjer = Math.min(1, 1400 / img.width);
+    const platno = document.createElement('canvas');
+    platno.width = Math.round(img.width * omjer);
+    platno.height = Math.round(img.height * omjer);
+    const kontekst = platno.getContext('2d');
+    kontekst.fillStyle = '#fff';
+    kontekst.fillRect(0, 0, platno.width, platno.height);
+    kontekst.drawImage(img, 0, 0, platno.width, platno.height);
+    const dataUrl = platno.toDataURL('image/jpeg', 0.85);
+    URL.revokeObjectURL(img.src);
+    prikaziSliku(okvir, dataUrl);
+    okvir.querySelector('.snimka-poruka').textContent = spremi(okvir.dataset.kljuc, dataUrl)
+      ? ''
+      : 'Slika je u listiću, ali se nije mogla spremiti u preglednik. Spremi PDF prije zatvaranja stranice.';
+  };
+  img.src = URL.createObjectURL(datoteka);
+}
+
+document.querySelectorAll('.snimka').forEach(function (okvir) {
+  const zona = okvir.querySelector('.snimka-zona');
+  const spremljena = ucitaj(okvir.dataset.kljuc);
+  if (spremljena) prikaziSliku(okvir, spremljena);
+  zona.addEventListener('click', function () { zona.focus(); });
+  zona.addEventListener('paste', function (e) {
+    const stavka = Array.from(e.clipboardData.items).find(function (s) { return s.type.startsWith('image/'); });
+    if (!stavka) return;
+    e.preventDefault();
+    obradiSliku(okvir, stavka.getAsFile());
+  });
+  okvir.querySelector('input[type="file"]').addEventListener('change', function () {
+    if (this.files[0]) obradiSliku(okvir, this.files[0]);
+    this.value = '';
+  });
+  okvir.querySelector('.ukloni').addEventListener('click', function () {
+    const slika = okvir.querySelector('img');
+    slika.removeAttribute('src');
+    slika.hidden = true;
+    okvir.querySelector('.snimka-uputa').hidden = false;
+    try { localStorage.removeItem(PREFIKS + okvir.dataset.kljuc); } catch (e) {}
+  });
+});
+
+document.getElementById('ocisti').addEventListener('click', function () {
+  if (!confirm('Obrisati sve upisane odgovore i slike i krenuti ispočetka?')) return;
+  try {
+    Object.keys(localStorage)
+      .filter(function (k) { return k.startsWith(PREFIKS); })
+      .forEach(function (k) { localStorage.removeItem(k); });
+  } catch (e) {}
+  location.reload();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: #e5e8e8;
+  color: #333333;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 16px;
+}
+
+header {
+  background-color: #c0392b;
+  color: white;
+  text-align: center;
+  padding: 14px 20px;
+}
+
+h1 {
+  margin: 0;
+}
+
+header p {
+  margin: 4px 0 0;
+}
+
+/* Tri stupca pretinaca po 220 px. Grid se radi kasnije, ovdje samo slaže pretince. */
+.ormar {
+  display: grid;
+  grid-template-columns: repeat(3, 220px);
+  gap: 12px;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pretinac {
+  background-color: #4d5656;
+  border-radius: 4px;
+  min-height: 190px;
+}
+
+.broj {
+  display: block;
+  color: #d5dbdb;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 4px 8px;
+}
+
+.slobodno {
+  color: #95a5a6;
+  text-align: center;
+  margin-top: 50px;
+}
+
+.paket {
+  /* Uzorak folije s mjehurićima: vidi se samo ondje gdje proizvod ne prekriva paket. */
+  background-color: #d6eaf8;
+  background-image: radial-gradient(circle, #ffffff 35%, transparent 40%);
+  background-size: 12px 12px;
+  /* Paket koji ne stane crta se preko susjednog pretinca, a ne ispod njega. */
+  position: relative;
+  padding: 12px 20px;
+  border: 6px solid #a0703c;
+  margin: 10px;
+  width: 200px;
+}
+
+.proizvod {
+  background-color: white;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ikona {
+  font-size: 30px;
+}
+
+
+/* ===== Isprobati na satu: sve se dopisuje u pravilo .paket ===== */
+
+/* 1. Folija
+      padding: 20px;
+      Proizvod se odmakne od ruba i oko njega se pojave mjehurići.
+      Padding ima pozadinu elementa. */
+
+/* 2. Karton
+      Prvo napiši samo  border: 6px;  Zašto se ništa ne vidi??
+      Obrub nema stil, pa ga nema. Popraviti u  border: 6px solid #a0703c; */
+
+/* 3. Razmak do stijenki pretinca
+      margin: 10px;
+      Margin je proziran: kroz njega se vidi sivi metal pretinca. */
+
+/* 4. Skraćeni zapis
+      padding: 20px;  zamijeni s  padding: 12px 20px;
+      Gore i dolje 12, lijevo i desno 20. Kazaljka na satu, od vrha. */
+
+/* 5. Zamka
+      width: 200px;
+      Pretinac je 220: paket 200 + margin 10 + 10 = 220. Trebao bi stati, a viri u susjedni pretinac.
+      F12 na paketu: 200 + 20 + 20 + 6 + 6 = 252 px. Width je samo širina sadržaja. */
+
+/* 6. Rješenje: na SAM VRH datoteke
+      * { box-sizing: border-box; }
+      Sad je 200 px širina cijelog paketa s kartonom, a proizvod se stisne na 148 px. */
