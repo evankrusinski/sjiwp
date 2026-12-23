@@ -1,0 +1,14 @@
+/* CSS Mafija: umjesto ime upiši id svoje kuće s listića */
+
+#evan.kuca {
+    background: lightgreen;
+}
+
+#evan .krov{
+    background-color: brown;
+}
+
+#evan .zid{
+    background-color: beige;
+
+}
